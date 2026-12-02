@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>डिजिटल ग्राम पंचायत पोर्टल</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f5132;
+            --primary-light: #198754;
+            --saffron: #f97316;
+            --blue: #0284c7;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+        .top-strip {
+            background: #093320;
+            color: #e2e8f0;
+            font-size: 0.78rem;
+            padding: 7px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 0.9rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .brand h1 { font-size: 1.25rem; font-weight: 800; }
+        .brand p { font-size: 0.75rem; opacity: 0.85; }
+
+        .top-menu { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .menu-btn {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            border: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .menu-btn:hover, .menu-btn.active { background: var(--saffron); color: white; }
+
+        .page-section {
+            display: none;
+            max-width: 1100px;
+            margin: 1.2rem auto;
+            padding: 0 1rem;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero {
+            background: linear-gradient(135deg, #0f5132 0%, #15803d 65%, #ca8a04 100%);
+            color: white;
+            padding: 1.8rem 1.4rem;
+            border-radius: 22px;
+            box-shadow: 0 8px 20px rgba(15, 81, 50, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .hero-text { flex: 1; min-width: 250px; }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .hero h2 { font-size: 1.7rem; font-weight: 800; margin-bottom: 0.4rem; }
+        .hero p { font-size: 0.92rem; opacity: 0.95; margin-bottom: 1rem; }
+        .hero-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .btn-hero {
+            padding: 0.6rem 1.1rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-orange { background: var(--saffron); color: white; }
+        .btn-white { background: white; color: var(--primary); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .stat-icon {
+            width: 45px; height: 45px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .stat-info h3 { font-size: 1.2rem; font-weight: 800; }
+        .stat-info p { font-size: 0.78rem; color: #64748b; font-weight: 600; }
+
+        .page-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+        .app-tile {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 1.3rem 0.9rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .app-tile:hover { transform: translateY(-4px); border-color: var(--primary-light); }
+        .tile-circle {
+            width: 58px; height: 58px;
+            margin: 0 auto 0.7rem;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.7rem;
+        }
+        .app-tile h4 { font-size: 0.96rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .app-tile span { font-size: 0.75rem; color: #64748b; display: block; }
+
+        .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .filter-btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .work-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1rem;
+        }
+        .work-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 6px solid var(--primary-light);
+        }
+        .work-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .ward-pill { background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .amount-pill { font-weight: 800; color: var(--primary); font-size: 1rem; }
+        .progress-bg { background: #e2e8f0; height: 10px; border-radius: 10px; overflow: hidden; margin: 0.6rem 0; }
+        .progress-fill { height: 100%; border-radius: 10px; }
+
+        .leaders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .leader-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .avatar {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0f5132, #22c55e);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: bold;
+            flex-shrink: 0;
+        }
+        .role-tag {
+            display: inline-block;
+            background: #dcfce7; color: #166534;
+            font-size: 0.72rem; font-weight: 700;
+            padding: 2px 8px; border-radius: 6px;
+            margin-bottom: 3px;
+        }
+        .call-btn {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.82rem;
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .notice-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.1rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border-left: 5px solid var(--saffron);
+        }
+        .voice-btn {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #f59e0b;
+            padding: 0.5rem 0.9rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .complaint-banner {
+            background: #fffbeb;
+            border: 2px dashed #f59e0b;
+            border-radius: 18px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
+            z-index: 999;
+            border-top: 1px solid #e2e8f0;
+        }
+        .bottom-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+        .bottom-btn span { font-size: 1.3rem; }
+        .bottom-btn.active { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div class="top-strip">
+    <span>🇮🇳 पंचायती राज विभाग • बिहार</span>
+    <span>हेल्पलाइन: 1800-345-6290</span>
+</div>
+
+<header>
+    <div class="header-inner">
+        <div class="brand">
+            <h1>ग्राम पंचायत — अमडंडा</h1>
+            <p>प्रखंड: सन्हौला | जिला: भागलपुर</p>
+        </div>
+        <nav class="top-menu">
+            <button class="menu-btn active" onclick="openPage('home')">🏠 होम</button>
+            <button class="menu-btn" onclick="openPage('services')">📱 नागरिक सेवाएं</button>
+            <button class="menu-btn" onclick="openPage('works')">🏗️ विकास कार्य</button>
+            <button class="menu-btn" onclick="openPage('leaders')">🤝 प्रतिनिधि</button>
+            <button class="menu-btn" onclick="openPage('notices')">📢 सूचना एवं शिकायत</button>
+        </nav>
+    </div>
+</header>
+
+<section id="page-home" class="page-section active">
+    <div class="hero">
+        <div class="hero-text">
+            <span class="hero-badge">✨ डिजिटल ग्राम पंचायत पहल</span>
+            <h2>हमारी पंचायत, हमारा गौरव</h2>
+            <p>अब पंचायत की हर योजना, बजट, प्रमाण पत्र सेवाएं और शिकायत निवारण आपके मोबाइल पर उपलब्ध है।</p>
+            <div class="hero-btns">
+                <button class="btn-hero btn-orange" onclick="openPage('notices')">📢 शिकायत दर्ज करें</button>
+                <button class="btn-hero btn-white" onclick="openPage('services')">📜 प्रमाण पत्र सेवाएं</button>
+            </div>
+        </div>
+        <div style="width:200px; margin:0 auto;">
+            <svg viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="210" cy="40" r="22" fill="#FDE047" fill-opacity="0.9"/>
+                <path d="M10 155 Q130 135 250 155 L250 175 L10 175 Z" fill="#14532D"/>
+                <rect x="65" y="75" width="130" height="75" rx="6" fill="#FFFBEB"/>
+                <polygon points="55,75 130,35 205,75" fill="#F97316"/>
+                <rect x="115" y="105" width="30" height="45" rx="4" fill="#0F5132"/>
+                <rect x="80" y="92" width="22" height="22" rx="3" fill="#38BDF8"/>
+                <rect x="158" y="92" width="22" height="22" rx="3" fill="#38BDF8"/>
+                <line x1="130" y1="12" x2="130" y2="35" stroke="white" stroke-width="2.5"/>
+                <rect x="130" y="12" width="18" height="4" fill="#FF9933"/>
+                <rect x="130" y="16" width="18" height="4" fill="#FFFFFF"/>
+                <rect x="130" y="20" width="18" height="4" fill="#138808"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7;">🏘️</div>
+            <div class="stat-info"><h3>14</h3><p>कुल वार्ड</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#e0f2fe;">👨‍👩‍👧‍👦</div>
+            <div class="stat-info"><h3>12,450</h3><p>कुल जनसंख्या</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7;">🏗️</div>
+            <div class="stat-info"><h3>18</h3><p>विकास कार्य</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f3e8ff;">✅</div>
+            <div class="stat-info"><h3>92%</h3><p>शिकायत समाधान</p></div>
+        </div>
+    </div>
+
+    <h3 class="page-title">⚡ त्वरित पहुंच (Quick Menu)</h3>
+    <div class="app-grid">
+        <div class="app-tile" onclick="openPage('services')">
+            <div class="tile-circle" style="background:#dcfce7;">📜</div>
+            <h4>प्रमाण पत्र (RTPS)</h4><span>जाति, आय, निवास, जन्म</span>
+        </div>
+        <div class="app-tile" onclick="openPage('works')">
+            <div class="tile-circle" style="background:#fef3c7;">🏗️</div>
+            <h4>विकास कार्य एवं बजट</h4><span>वार्ड-वार कार्यों की प्रगति</span>
+        </div>
+        <div class="app-tile" onclick="openPage('leaders')">
+            <div class="tile-circle" style="background:#e0f2fe;">🤝</div>
+            <h4>जनप्रतिनिधि संपर्क</h4><span>मुखिया, सरपंच व वार्ड सदस्य</span>
+        </div>
+        <div class="app-tile" onclick="openPage('notices')">
+            <div class="tile-circle" style="background:#fee2e2;">📢</div>
+            <h4>सूचना एवं शिकायत</h4><span>ग्राम सभा नोटिस व नल-जल</span>
+        </div>
+    </div>
+</section>
+
+<section id="page-services" class="page-section">
+    <h2 class="page-title">📱 ऑनलाइन नागरिक सेवाएं एवं सरकारी पोर्टल</h2>
+    <div class="app-grid">
+        <a href="https://serviceonline.bihar.gov.in/" target="_blank" class="app-tile">
+            <div class="tile-circle" style="background:#dcfce7;">📜</div>
+            <h4>जाति / आय / निवास</h4><span>बिहार RTPS ऑनलाइन आवेदन</span>
+        </a>
+        <a href="https://serviceonline.bihar.gov.in/" target="_blank" class="app-tile">
+            <div class="tile-circle" style="background:#e0f2fe;">👶</div>
+            <h4>जन्म / मृत्यु प्रमाण</h4><span>नया पंजीकरण एवं डाउनलोड</span>
+        </a>
+        <a href="https://egramswaraj.gov.in/" target="_blank" class="app-tile">
+            <div class="tile-circle" style="background:#fef3c7;">💰</div>
+            <h4>पंचायत का बजट</h4><span>15वां वित्त आयोग का हिसाब</span>
+        </a>
+        <a href="https://nrega.nic.in/" target="_blank" class="app-tile">
+            <div class="tile-circle" style="background:#ffedd5;">👷</div>
+            <h4>मनरेगा जॉब कार्ड</h4><span>मजदूरी भुगतान और काम सूची</span>
+        </a>
+        <a href="https://pmayg.nic.in/" target="_blank" class="app-tile">
+            <div class="tile-circle" style="background:#f3e8ff;">🏠</div>
+            <h4>प्रधानमंत्री आवास योजना</h4><span>लाभार्थी सूची व किस्त जांचें</span>
+        </a>
+        <a href="https://epds.bihar.gov.in/" target="_blank" class="app-tile">
+            <div class="tile-circle" style="background:#fce7f3;">🌾</div>
+            <h4>राशन कार्ड विवरण</h4><span>नया नाम जोड़ें व सूची देखें</span>
+        </a>
+    </div>
+</section>
+
+<section id="page-works" class="page-section">
+    <h2 class="page-title">🏗️ पंचायत विकास कार्य एवं बजट (2026-27)</h2>
+    <div class="filter-bar" id="ward-filters">
+        <button class="filter-btn active" onclick="filterWorks('all', this)">सभी वार्ड</button>
+        <button class="filter-btn" onclick="filterWorks('01', this)">वार्ड 01</button>
+        <button class="filter-btn" onclick="filterWorks('02', this)">वार्ड 02</button>
+        <button class="filter-btn" onclick="filterWorks('04', this)">वार्ड 04</button>
+    </div>
+
+    <div class="work-grid" id="works-container">
+        <div class="work-card" data-ward="04">
+            <div class="work-top">
+                <span class="ward-pill">📍 वार्ड संख्या 04</span>
+                <span class="amount-pill">₹4,50,000</span>
+            </div>
+            <h4>मुख्य सड़क से प्राथमिक विद्यालय तक पीसीसी सड़क निर्माण</h4>
+            <div class="progress-bg"><div class="progress-fill" style="width:100%; background:#16a34a;"></div></div>
+            <small style="color:#16a34a; font-weight:700;">✅ 100% कार्य पूर्ण (15वां वित्त आयोग)</small>
+        </div>
+
+        <div class="work-card" data-ward="02" style="border-left-color: #f97316;">
+            <div class="work-top">
+                <span class="ward-pill">📍 वार्ड संख्या 02</span>
+                <span class="amount-pill">₹2,80,000</span>
+            </div>
+            <h4>शिव मंदिर के पास पक्की नाली एवं ढक्कन निर्माण कार्य</h4>
+            <div class="progress-bg"><div class="progress-fill" style="width:65%; background:#f97316;"></div></div>
+            <small style="color:#d97706; font-weight:700;">⏳ 65% प्रगति पर (राज्य वित्त आयोग)</small>
+        </div>
+
+        <div class="work-card" data-ward="01" style="border-left-color: #0284c7;">
+            <div class="work-top">
+                <span class="ward-pill">📍 वार्ड संख्या 01</span>
+                <span class="amount-pill">₹1,90,000</span>
+            </div>
+            <h4>सामुदायिक भवन के पास 10 सोलर स्ट्रीट लाइट अधिष्ठापन</h4>
+            <div class="progress-bg"><div class="progress-fill" style="width:100%; background:#16a34a;"></div></div>
+            <small style="color:#16a34a; font-weight:700;">✅ 100% कार्य पूर्ण (मुख्यमंत्री ग्रामीण सोलर योजना)</small>
+        </div>
+    </div>
+</section>
+
+<section id="page-leaders" class="page-section">
+    <h2 class="page-title">🤝 पंचायत के जनप्रतिनिधि एवं कर्मचारी</h2>
+    <div class="leaders-grid" id="leaders-container">
+        <div class="leader-card">
+            <div class="avatar">र</div>
+            <div>
+                <span class="role-tag">मुखिया</span>
+                <h4>श्री रमेश प्रसाद यादव</h4>
+                <a href="tel:9835000000" class="call-btn">📞 98350-XXXXX</a>
+            </div>
+        </div>
+        <div class="leader-card">
+            <div class="avatar" style="background:#0284c7;">सु</div>
+            <div>
+                <span class="role-tag" style="background:#e0f2fe; color:#0369a1;">सरपंच</span>
+                <h4>श्रीमती सुनीता देवी</h4>
+                <a href="tel:9835100000" class="call-btn">📞 98351-XXXXX</a>
+            </div>
+        </div>
+        <div class="leader-card">
+            <div class="avatar" style="background:#d97706;">अ</div>
+            <div>
+                <span class="role-tag" style="background:#fef3c7; color:#92400e;">पंचायत सचिव</span>
+                <h4>श्री अमित कुमार</h4>
+                <a href="tel:9123400000" class="call-btn">📞 91234-XXXXX</a>
+            </div>
+        </div>
+        <div class="leader-card">
+            <div class="avatar" style="background:#7c3aed;">वि</div>
+            <div>
+                <span class="role-tag" style="background:#f3e8ff; color:#6b21a8;">कार्यपालक सहायक</span>
+                <h4>श्री विकास कुमार</h4>
+                <a href="tel:9934000000" class="call-btn">📞 99340-XXXXX</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="page-notices" class="page-section">
+    <h2 class="page-title">📢 ग्राम सभा सूचना पट्ट एवं जन-शिकायत</h2>
+    
+    <div id="notices-container">
+        <div class="notice-card">
+            <div>
+                <span style="font-size:0.75rem; font-weight:700; color:#d97706;">📅 10 दिसंबर 2026 • ग्राम सभा</span>
+                <h4>आम ग्राम सभा की विशेष बैठक सूचना</h4>
+                <p id="msg1" style="font-size:0.88rem; color:#475569;">दिनांक 10 दिसंबर को सुबह 11 बजे पंचायत सरकार भवन में ग्राम सभा आयोजित है। सभी ग्रामीण सादर आमंत्रित हैं।</p>
+            </div>
+            <button class="voice-btn" onclick="speakText('msg1')">🔊 सुनें</button>
+        </div>
+
+        <div class="notice-card">
+            <div>
+                <span style="font-size:0.75rem; font-weight:700; color:#0284c7;">📅 15 दिसंबर 2026 • पेंशन योजना</span>
+                <h4>वृद्धावस्था पेंशन ई-केवाईसी (e-KYC) कैंप</h4>
+                <p id="msg2" style="font-size:0.88rem; color:#475569;">सभी पेंशनधारी 15 दिसंबर तक पंचायत भवन के आरटीपीएस काउंटर पर अपना आधार सत्यापन अवश्य करा लें।</p>
+            </div>
+            <button class="voice-btn" onclick="speakText('msg2')">🔊 सुनें</button>
+        </div>
+    </div>
+
+    <div class="complaint-banner">
+        <h3>🚰 नल-जल, स्ट्रीट लाइट या सड़क की समस्या है?</h3>
+        <p style="font-size:0.9rem; color:#475569; margin:0.5rem 0 1rem;">नीचे दिए गए बटन से अपनी शिकायत दर्ज करें, 7 दिनों के अंदर समाधान किया जाएगा।</p>
+        <a id="complaint-btn" href="https://forms.google.com" target="_blank" class="btn-hero btn-orange">📝 ऑनलाइन शिकायत फॉर्म खोलें</a>
+    </div>
+</section>
+
+<div class="bottom-nav">
+    <button class="bottom-btn active" onclick="openPage('home')"><span>🏠</span>होम</button>
+    <button class="bottom-btn" onclick="openPage('services')"><span>📱</span>सेवाएं</button>
+    <button class="bottom-btn" onclick="openPage('works')"><span>🏗️</span>विकास कार्य</button>
+    <button class="bottom-btn" onclick="openPage('leaders')"><span>🤝</span>प्रतिनिधि</button>
+    <button class="bottom-btn" onclick="openPage('notices')"><span>📢</span>सूचना/शिकायत</button>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. GOOGLE SHEETS DATABASE CONFIGURATION (यहाँ अपने CSV और Form लिंक डालें)
+    // =========================================================================
+    const SHEET_CONFIG = {
+        NOTICE_CSV_URL:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1Y9l3rkOpEaH2esWQH8GAnVT8B2PTxlXg1H4SrV39wLhGL4ZIXkAYbirfrBpiKoFOklWSeB2S4DPo/pub?gid=373216709&single=true&output=csv", // यहाँ Notice_Board का CSV लिंक पेस्ट करें
+        WORKS_CSV_URL:   "", // यहाँ Development_Works का CSV लिंक पेस्ट करें
+        LEADERS_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1Y9l3rkOpEaH2esWQH8GAnVT8B2PTxlXg1H4SrV39wLhGL4ZIXkAYbirfrBpiKoFOklWSeB2S4DPo/pub?gid=612842710&single=true&output=csv", // यहाँ Panchayat_Info का CSV लिंक पेस्ट करें
+        COMPLAINT_FORM:  ""  // यहाँ Google Form का लिंक पेस्ट करें
+    };
+
+    // Smart CSV Parser
+    function parseCSV(text) {
+        const rows = [];
+        let row = [], col = '', inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i], next = text[i+1];
+            if (c === '"' && inQuotes && next === '"') { col += '"'; i++; }
+            else if (c === '"') { inQuotes = !inQuotes; }
+            else if (c === ',' && !inQuotes) { row.push(col.trim()); col = ''; }
+            else if ((c === '\r' || c === '\n') && !inQuotes) {
+                if (col || row.length) { row.push(col.trim()); rows.push(row); row = []; col = ''; }
+                if (c === '\r' && next === '\n') i++;
+            } else { col += c; }
+        }
+        if (col || row.length) { row.push(col.trim()); rows.push(row); }
+        return rows;
+    }
+
+    // Load Live Data from Google Sheets
+    async function initDatabase() {
+        if (SHEET_CONFIG.COMPLAINT_FORM.startsWith("http")) {
+            document.getElementById("complaint-btn").href = SHEET_CONFIG.COMPLAINT_FORM;
+        }
+
+        if (SHEET_CONFIG.NOTICE_CSV_URL.startsWith("http")) {
+            try {
+                const res = await fetch(SHEET_CONFIG.NOTICE_CSV_URL);
+                const rows = parseCSV(await res.text()).slice(2);
+                const container = document.getElementById("notices-container");
+                let html = "";
+                rows.forEach((cols, i) => {
+                    if (cols.length >= 7 && cols[6].toLowerCase() === "yes") {
+                        html += `<div class="notice-card">
+                            <div>
+                                <span style="font-size:0.75rem; font-weight:700; color:#d97706;">📅 ${cols[1]} • ${cols[2]}</span>
+                                <h4>${cols[3]}</h4>
+                                <p id="live-msg-${i}" style="font-size:0.88rem; color:#475569;">${cols[4]}</p>
+                            </div>
+                            <button class="voice-btn" onclick="speakText('live-msg-${i}')">🔊 सुनें</button>
+                        </div>`;
+                    }
+                });
+                if (html) container.innerHTML = html;
+            } catch (e) { console.error("Notice sync error:", e); }
+        }
+
+        if (SHEET_CONFIG.WORKS_CSV_URL.startsWith("http")) {
+            try {
+                const res = await fetch(SHEET_CONFIG.WORKS_CSV_URL);
+                const rows = parseCSV(await res.text()).slice(2);
+                const container = document.getElementById("works-container");
+                const filterBar = document.getElementById("ward-filters");
+                let html = "", wards = new Set();
+
+                rows.forEach(cols => {
+                    if (cols.length >= 7 && cols[0]) {
+                        const ward = cols[4].padStart(2, '0');
+                        wards.add(ward);
+                        const isDone = cols[6].includes("पूर्ण");
+                        const color = isDone ? "#16a34a" : "#f97316";
+                        const pct = isDone ? "100%" : "60%";
+                        html += `<div class="work-card" data-ward="${ward}" style="border-left-color:${color};">
+                            <div class="work-top">
+                                <span class="ward-pill">📍 वार्ड संख्या ${ward}</span>
+                                <span class="amount-pill">₹${Number(cols[5]).toLocaleString('en-IN')}</span>
+                            </div>
+                            <h4>${cols[3]}</h4>
+                            <div class="progress-bg"><div class="progress-fill" style="width:${pct}; background:${color};"></div></div>
+                            <small style="color:${color}; font-weight:700;">${cols[6]} (${cols[2]})</small>
+                        </div>`;
+                    }
+                });
+                if (html) {
+                    container.innerHTML = html;
+                    let fHtml = `<button class="filter-btn active" onclick="filterWorks('all', this)">सभी वार्ड</button>`;
+                    Array.from(wards).sort().forEach(w => {
+                        fHtml += `<button class="filter-btn" onclick="filterWorks('${w}', this)">वार्ड ${w}</button>`;
+                    });
+                    filterBar.innerHTML = fHtml;
+                }
+            } catch (e) { console.error("Works sync error:", e); }
+        }
+
+        if (SHEET_CONFIG.LEADERS_CSV_URL.startsWith("http")) {
+            try {
+                const res = await fetch(SHEET_CONFIG.LEADERS_CSV_URL);
+                const rows = parseCSV(await res.text()).slice(2);
+                const container = document.getElementById("leaders-container");
+                let html = "";
+                rows.forEach(cols => {
+                    if (cols.length >= 4 && cols[2]) {
+                        const initial = cols[2].replace(/^(श्री|श्रीमती)\s*/,'').charAt(0) || "प";
+                        html += `<div class="leader-card">
+                            <div class="avatar">${initial}</div>
+                            <div>
+                                <span class="role-tag">${cols[0]} (${cols[1]})</span>
+                                <h4>${cols[2]}</h4>
+                                <a href="tel:${cols[3]}" class="call-btn">📞 ${cols[3]}</a>
+                            </div>
+                        </div>`;
+                    }
+                });
+                if (html) container.innerHTML = html;
+            } catch (e) { console.error("Leaders sync error:", e); }
+        }
+    }
+
+    function openPage(pageId) {
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById('page-' + pageId).classList.add('active');
+        document.querySelectorAll('.menu-btn, .bottom-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll(`button[onclick*="'${pageId}'"]`).forEach(btn => btn.classList.add('active'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterWorks(ward, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.work-card').forEach(card => {
+            card.style.display = (ward === 'all' || card.getAttribute('data-ward') === ward) ? 'block' : 'none';
+        });
+    }
+
+    function speakText(id) {
+        window.speechSynthesis.cancel();
+        const text = document.getElementById(id).innerText;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'hi-IN';
+        window.speechSynthesis.speak(utter);
+    }
+
+    initDatabase();
+</script>
+</body>
+</html>
