@@ -661,6 +661,36 @@
         }
     }
 
+    if (SHEET_CONFIG.SERVICES_CSV_URL && SHEET_CONFIG.SERVICES_CSV_URL.startsWith("http")) {
+  try {
+    const res = await fetch(SHEET_CONFIG.SERVICES_CSV_URL);
+    const rows = parseCSV(await res.text()).slice(2);
+    const container = document.querySelector("#page-services .app-grid");
+    let html = "";
+
+    rows.forEach(cols => {
+      const title = (cols[1] || "").trim();
+      const subtitle = (cols[2] || "").trim();
+      const url = (cols[3] || "").trim();
+      const icon = (cols[4] || "🔗").trim();
+      const bgColor = (cols[5] || "#e0f2fe").trim();
+      const isActive = (cols[6] || "yes").trim().toLowerCase() === "yes";
+
+      if (isActive && title && url.startsWith("http")) {
+        html += `<a href="${url}" target="_blank" rel="noopener noreferrer" class="app-tile">
+          <div class="tile-circle" style="background:${bgColor};">${icon}</div>
+          <h4>${title}</h4>
+          <span>${subtitle}</span>
+        </a>`;
+      }
+    });
+
+    if (html && container) container.innerHTML = html;
+  } catch (e) {
+    console.error("Services sync error:", e);
+  }
+}
+
     function openPage(pageId) {
         document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
         document.getElementById('page-' + pageId).classList.add('active');
