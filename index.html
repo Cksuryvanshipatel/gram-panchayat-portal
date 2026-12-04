@@ -699,7 +699,7 @@ if (SHEET_CONFIG.SERVICES_CSV_URL && SHEET_CONFIG.SERVICES_CSV_URL.startsWith("h
       const isActive = (cols[6] || "yes").trim().toLowerCase() === "yes";
 
       if (isActive && title && url.startsWith("http")) {
-        const isPng = /^https?:\/\/.+\.png(\?.*)?$/i.test(iconVal) || /\.png(\?.*)?$/i.test(iconVal);
+        const isImageUrl = /^https?:\/\/.+\.png(\?.*)?$/i.test(iconVal) || /\.png(\?.*)?$/i.test(iconVal);
         const iconHtml =isImageUrl
           ? `<img src="${iconVal}" alt="${title}" onerror="this.outerHTML='🔗';">`
           : iconVal;
