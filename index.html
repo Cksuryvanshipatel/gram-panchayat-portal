@@ -544,9 +544,9 @@
 
 <script>
     // =========================================================================
-    // 1. GOOGLE SHEETS DATABASE CONFIGURATION (यहाँ अपने CSV और Form लिंक डालें)
+    // 1. GOOGLE SHEETS DATABASE CONFIGURATION
     // =========================================================================
-    const SHEET_CONFIG = {
+     const SHEET_CONFIG = {
         NOTICE_CSV_URL:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1Y9l3rkOpEaH2esWQH8GAnVT8B2PTxlXg1H4SrV39wLhGL4ZIXkAYbirfrBpiKoFOklWSeB2S4DPo/pub?gid=373216709&single=true&output=csv", // यहाँ Notice_Board का CSV लिंक पेस्ट करें
         WORKS_CSV_URL:   "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1Y9l3rkOpEaH2esWQH8GAnVT8B2PTxlXg1H4SrV39wLhGL4ZIXkAYbirfrBpiKoFOklWSeB2S4DPo/pub?gid=624613937&single=true&output=csv", // यहाँ Development_Works का CSV लिंक पेस्ट करें
         LEADERS_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR1Y9l3rkOpEaH2esWQH8GAnVT8B2PTxlXg1H4SrV39wLhGL4ZIXkAYbirfrBpiKoFOklWSeB2S4DPo/pub?gid=612842710&single=true&output=csv", // यहाँ Panchayat_Info का CSV लिंक पेस्ट करें
@@ -574,11 +574,12 @@
 
     // Load Live Data from Google Sheets
     async function initDatabase() {
-        if (SHEET_CONFIG.COMPLAINT_FORM.startsWith("http")) {
+        if (SHEET_CONFIG.COMPLAINT_FORM && SHEET_CONFIG.COMPLAINT_FORM.startsWith("http")) {
             document.getElementById("complaint-btn").href = SHEET_CONFIG.COMPLAINT_FORM;
         }
 
-        if (SHEET_CONFIG.NOTICE_CSV_URL.startsWith("http")) {
+        // 1. Notices Sync
+        if (SHEET_CONFIG.NOTICE_CSV_URL && SHEET_CONFIG.NOTICE_CSV_URL.startsWith("http")) {
             try {
                 const res = await fetch(SHEET_CONFIG.NOTICE_CSV_URL);
                 const rows = parseCSV(await res.text()).slice(2);
@@ -596,11 +597,12 @@
                         </div>`;
                     }
                 });
-                if (html) container.innerHTML = html;
+                if (html && container) container.innerHTML = html;
             } catch (e) { console.error("Notice sync error:", e); }
         }
 
-        if (SHEET_CONFIG.WORKS_CSV_URL.startsWith("http")) {
+        // 2. Works Sync
+        if (SHEET_CONFIG.WORKS_CSV_URL && SHEET_CONFIG.WORKS_CSV_URL.startsWith("http")) {
             try {
                 const res = await fetch(SHEET_CONFIG.WORKS_CSV_URL);
                 const rows = parseCSV(await res.text()).slice(2);
@@ -626,18 +628,19 @@
                         </div>`;
                     }
                 });
-                if (html) {
+                if (html && container) {
                     container.innerHTML = html;
                     let fHtml = `<button class="filter-btn active" onclick="filterWorks('all', this)">सभी वार्ड</button>`;
                     Array.from(wards).sort().forEach(w => {
                         fHtml += `<button class="filter-btn" onclick="filterWorks('${w}', this)">वार्ड ${w}</button>`;
                     });
-                    filterBar.innerHTML = fHtml;
+                    if (filterBar) filterBar.innerHTML = fHtml;
                 }
             } catch (e) { console.error("Works sync error:", e); }
         }
 
-        if (SHEET_CONFIG.LEADERS_CSV_URL.startsWith("http")) {
+        // 3. Leaders Sync
+        if (SHEET_CONFIG.LEADERS_CSV_URL && SHEET_CONFIG.LEADERS_CSV_URL.startsWith("http")) {
             try {
                 const res = await fetch(SHEET_CONFIG.LEADERS_CSV_URL);
                 const rows = parseCSV(await res.text()).slice(2);
@@ -656,41 +659,41 @@
                         </div>`;
                     }
                 });
-                if (html) container.innerHTML = html;
+                if (html && container) container.innerHTML = html;
             } catch (e) { console.error("Leaders sync error:", e); }
         }
+
+        // 4. Services Sync (यह हिस्सा पहले बाहर था, अब सही जगह पर है)
+        if (SHEET_CONFIG.SERVICES_CSV_URL && SHEET_CONFIG.SERVICES_CSV_URL.startsWith("http")) {
+            try {
+                const res = await fetch(SHEET_CONFIG.SERVICES_CSV_URL);
+                const rows = parseCSV(await res.text()).slice(2);
+                const container = document.querySelector("#page-services .app-grid");
+                let html = "";
+
+                rows.forEach(cols => {
+                    const title = (cols[1] || "").trim();
+                    const subtitle = (cols[2] || "").trim();
+                    const url = (cols[3] || "").trim();
+                    const icon = (cols[4] || "🔗").trim();
+                    const bgColor = (cols[5] || "#e0f2fe").trim();
+                    const isActive = (cols[6] || "yes").trim().toLowerCase() === "yes";
+
+                    if (isActive && title && url.startsWith("http")) {
+                        html += `<a href="${url}" target="_blank" rel="noopener noreferrer" class="app-tile">
+                            <div class="tile-circle" style="background:${bgColor};">${icon}</div>
+                            <h4>${title}</h4>
+                            <span>${subtitle}</span>
+                        </a>`;
+                    }
+                });
+
+                if (html && container) container.innerHTML = html;
+            } catch (e) {
+                console.error("Services sync error:", e);
+            }
+        }
     }
-
-    if (SHEET_CONFIG.SERVICES_CSV_URL && SHEET_CONFIG.SERVICES_CSV_URL.startsWith("http")) {
-  try {
-    const res = await fetch(SHEET_CONFIG.SERVICES_CSV_URL);
-    const rows = parseCSV(await res.text()).slice(2);
-    const container = document.querySelector("#page-services .app-grid");
-    let html = "";
-
-    rows.forEach(cols => {
-      const title = (cols[1] || "").trim();
-      const subtitle = (cols[2] || "").trim();
-      const url = (cols[3] || "").trim();
-      const icon = (cols[4] || "🔗").trim();
-      const bgColor = (cols[5] || "#e0f2fe").trim();
-      const isActive = (cols[6] || "yes").trim().toLowerCase() === "yes";
-
-      if (isActive && title && url.startsWith("http")) {
-        html += `<a href="${url}" target="_blank" rel="noopener noreferrer" class="app-tile">
-          <div class="tile-circle" style="background:${bgColor};">${icon}</div>
-          <h4>${title}</h4>
-          <span>${subtitle}</span>
-        </a>`;
-      }
-    });
-
-        if (html && container) container.innerHTML = html;
-      } catch (e) {
-        console.error("Services sync error:", e);
-      }
-    }
-        
 
     function openPage(pageId) {
         document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
