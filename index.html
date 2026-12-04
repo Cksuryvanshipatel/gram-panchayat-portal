@@ -684,11 +684,13 @@
       }
     });
 
-    if (html && container) container.innerHTML = html;
-  } catch (e) {
-    console.error("Services sync error:", e);
-  }
+        if (html && container) container.innerHTML = html;
+      } catch (e) {
+        console.error("Services sync error:", e);
+      }
+    }
 }
+        
 
     function openPage(pageId) {
         document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
