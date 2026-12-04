@@ -301,6 +301,24 @@
         }
         .bottom-btn span { font-size: 1.3rem; }
         .bottom-btn.active { color: var(--primary); }
+        .tile-circle {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 0.7rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  overflow: hidden;
+}
+
+.tile-circle img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
     </style>
 </head>
 <body>
@@ -679,7 +697,11 @@
                     const bgColor = (cols[5] || "#e0f2fe").trim();
                     const isActive = (cols[6] || "yes").trim().toLowerCase() === "yes";
 
-                    if (isActive && title && url.startsWith("http")) {
+                   if (isActive && title && url.startsWith("http")) {
+                    const isPng = /^https?:\/\/.+\.png(\?.*)?$/i.test(iconVal) || /\.png(\?.*)?$/i.test(iconVal);
+                    const iconHtml = isPng
+                    ? `<img src="${iconVal}" alt="${title}" onerror="this.outerHTML='🔗';">`
+                    : iconVal;
                         html += `<a href="${url}" target="_blank" rel="noopener noreferrer" class="app-tile">
                             <div class="tile-circle" style="background:${bgColor};">${icon}</div>
                             <h4>${title}</h4>
